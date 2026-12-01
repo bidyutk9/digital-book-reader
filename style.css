@@ -1,0 +1,934 @@
+
+/* ==========================================================
+   DIGITAL BOOK READER
+   BIDYUTSCREATIONS
+   Create • Inspire • Grow
+   English | Assamese | Hindi
+========================================================== */
+
+
+/* ===================== 1. GLOBAL SETTINGS ===================== */
+
+:root {
+    --primary: #176b45;
+    --primary-dark: #105236;
+    --primary-light: #e8f5ed;
+
+    --background: #f5f7f6;
+    --surface: #ffffff;
+    --text: #26332c;
+    --muted: #718078;
+    --border: #e2e9e4;
+
+    --danger: #d94848;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(23, 107, 69, 0.25);
+    outline-offset: 2px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* ===================== 2. HEADER ===================== */
+
+.main-header {
+    background: var(--surface);
+    padding: 18px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    border-radius: 12px;
+    font-size: 27px;
+}
+
+.brand h1 {
+    font-size: 21px;
+    line-height: 1.3;
+    color: var(--primary);
+}
+
+.brand p {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* ===================== 3. NAVIGATION ===================== */
+
+.main-navigation {
+    display: flex;
+    gap: 8px;
+    padding: 12px 5%;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.nav-button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 11px 17px;
+    border-radius: 9px;
+    white-space: nowrap;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.nav-button:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.nav-button.active {
+    background: var(--primary);
+    color: white;
+}
+
+
+/* ===================== 4. MAIN CONTAINER ===================== */
+
+.container {
+    width: 90%;
+    max-width: 1400px;
+    margin: 30px auto;
+    min-height: 65vh;
+}
+
+.app-section {
+    display: none;
+}
+
+.app-section.active {
+    display: block;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ===================== 5. BUTTONS ===================== */
+
+.primary-button,
+.secondary-button,
+.small-button,
+.icon-button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 17px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.primary-button {
+    background: var(--primary);
+    color: white;
+}
+
+.primary-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.secondary-button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.secondary-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.small-button {
+    padding: 6px 12px;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.icon-button {
+    width: 42px;
+    height: 42px;
+    padding: 5px;
+    background: var(--background);
+    font-size: 19px;
+}
+
+
+/* ===================== 6. FORM ELEMENTS ===================== */
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+}
+
+textarea {
+    resize: vertical;
+}
+
+label {
+    display: block;
+    margin: 13px 0 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.header-actions select {
+    width: auto;
+}
+
+
+/* ===================== 7. STATISTICS ===================== */
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--surface);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.stat-card > span {
+    font-size: 29px;
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 23px;
+    color: var(--primary);
+}
+
+.stat-card small {
+    color: var(--muted);
+}
+
+
+/* ===================== 8. LIBRARY TOOLBAR ===================== */
+
+.library-toolbar {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+
+/* ===================== 9. BOOKSHELF ===================== */
+
+.bookshelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 22px;
+}
+
+.empty-library,
+.empty-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+.empty-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.empty-library h3 {
+    margin-bottom: 8px;
+}
+
+.empty-library p,
+.empty-message {
+    color: var(--muted);
+}
+
+.empty-library button {
+    margin-top: 20px;
+}
+
+
+/* BOOK CARD */
+
+.book-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: 0.25s;
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 9px 25px rgba(0, 0, 0, 0.1);
+}
+
+.book-cover {
+    height: 215px;
+    background: linear-gradient(135deg, #176b45, #52a779);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 60px;
+    padding: 20px;
+    text-align: center;
+}
+
+.book-card-content {
+    padding: 15px;
+}
+
+.book-card h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.book-card .book-author {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.book-category {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 4px 9px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+
+.book-progress {
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.book-progress-fill {
+    height: 100%;
+    background: var(--primary);
+}
+
+.book-card-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.book-card-actions button {
+    flex: 1;
+    padding: 8px 5px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+
+/* ===================== 10. READER HEADER ===================== */
+
+.reader-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: var(--radius);
+    margin-bottom: 15px;
+}
+
+.current-book-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.current-book-info h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.current-book-info p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+
+/* ===================== 11. READING TOOLBAR ===================== */
+
+.reading-toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.reading-controls,
+.reading-settings {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.reading-settings select {
+    width: auto;
+}
+
+#pageIndicator {
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 85px;
+    text-align: center;
+}
+
+
+/* ===================== 12. READING PROGRESS ===================== */
+
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.progress-track {
+    height: 7px;
+    flex: 1;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.3s;
+}
+
+#readingProgressText {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+
+/* ===================== 13. READING AREA ===================== */
+
+.reading-area {
+    min-height: 600px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 35px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.light-theme {
+    background: #ffffff;
+    color: #26332c;
+}
+
+.sepia-theme {
+    background: #f4ecd8;
+    color: #514331;
+}
+
+.dark-theme {
+    background: #20252b;
+    color: #e8e8e8;
+}
+
+.text-reader {
+    max-width: 780px;
+    margin: 0 auto;
+    font-family: Georgia, "Noto Serif", serif;
+    font-size: 19px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.text-reader p {
+    margin-bottom: 20px;
+}
+
+.reader-placeholder {
+    text-align: center;
+    padding: 130px 15px;
+}
+
+.reader-placeholder span {
+    font-size: 60px;
+}
+
+.reader-placeholder h3 {
+    margin: 15px 0;
+}
+
+.reader-placeholder p {
+    color: var(--muted);
+}
+
+.epub-reader {
+    width: 100%;
+    height: 600px;
+    background: white;
+}
+
+.pdf-reader {
+    width: 100%;
+    text-align: center;
+    overflow: auto;
+}
+
+#pdfCanvas {
+    max-width: 100%;
+    height: auto;
+    box-shadow: var(--shadow);
+}
+
+.reader-footer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+
+/* ===================== 14. HISTORY & LISTS ===================== */
+
+.list-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+}
+
+.list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 5px;
+    border-bottom: 1px solid var(--border);
+}
+
+.list-item:last-child {
+    border-bottom: none;
+}
+
+.list-item h3 {
+    font-size: 15px;
+}
+
+.list-item p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ===================== 15. MODALS ===================== */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+}
+
+.close-modal {
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    color: var(--muted);
+    padding: 5px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+
+/* ===================== 16. FOOTER ===================== */
+
+.main-footer {
+    background: #123d2b;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+    margin-top: 50px;
+}
+
+.main-footer h3 {
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.main-footer p {
+    font-size: 13px;
+    opacity: 0.85;
+    margin: 4px 0;
+}
+
+.main-footer small {
+    display: block;
+    margin-top: 15px;
+    opacity: 0.65;
+    font-size: 11px;
+}
+
+
+/* ===================== 17. DARK MODE ===================== */
+
+body.dark-mode {
+    --background: #151b18;
+    --surface: #202923;
+    --text: #e5eee8;
+    --muted: #a4b5aa;
+    --border: #36443b;
+    --primary-light: #294b37;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .main-footer {
+    background: #101c15;
+}
+
+body.dark-mode .book-cover {
+    background: linear-gradient(135deg, #174c34, #317b52);
+}
+
+
+/* ===================== 18. RESPONSIVE DESIGN ===================== */
+
+@media (max-width: 900px) {
+
+    .statistics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .library-toolbar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .library-toolbar input {
+        grid-column: 1 / -1;
+    }
+
+    .reading-toolbar {
+        align-items: flex-start;
+    }
+
+    .reading-controls,
+    .reading-settings {
+        flex-wrap: wrap;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .main-header {
+        padding: 14px 4%;
+        flex-wrap: wrap;
+    }
+
+    .brand h1 {
+        font-size: 17px;
+    }
+
+    .brand-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 23px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .main-navigation {
+        padding: 10px 4%;
+    }
+
+    .nav-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .container {
+        width: 92%;
+        margin: 20px auto;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .statistics-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 13px;
+        gap: 9px;
+    }
+
+    .stat-card > span {
+        font-size: 23px;
+    }
+
+    .stat-card strong {
+        font-size: 19px;
+    }
+
+    .stat-card small {
+        font-size: 11px;
+    }
+
+    .library-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .library-toolbar input {
+        grid-column: auto;
+    }
+
+    .bookshelf {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .book-cover {
+        height: 155px;
+        font-size: 42px;
+    }
+
+    .book-card-content {
+        padding: 11px;
+    }
+
+    .book-card h3 {
+        font-size: 14px;
+    }
+
+    .book-card-actions {
+        flex-direction: column;
+    }
+
+    .reader-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .current-book-info {
+        flex-basis: 100%;
+        order: 3;
+    }
+
+    .reading-toolbar {
+        flex-direction: column;
+    }
+
+    .reading-controls,
+    .reading-settings {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .reading-area {
+        min-height: 480px;
+        padding: 18px;
+    }
+
+    .text-reader {
+        font-size: 17px;
+        line-height: 1.8;
+    }
+
+    .reader-placeholder {
+        padding: 100px 10px;
+    }
+
+    .reader-footer {
+        flex-direction: column;
+    }
+
+    .reader-footer button {
+        width: 100%;
+    }
+
+    .progress-container {
+        gap: 8px;
+    }
+
+    #readingProgressText {
+        font-size: 10px;
+    }
+
+    .modal-content {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .bookshelf {
+        grid-template-columns: 1fr;
+    }
+
+    .statistics-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
