@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#176b45">
+
+    <title>Digital Book Reader | BIDYUTSCREATIONS</title>
+
+    <meta name="description"
+        content="A multilingual digital book reader by BIDYUTSCREATIONS. Import, organise and read your favourite books.">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- EPUB Reader Library -->
+    <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+
+    <!-- PDF Reader Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+        <div class="brand">
+            <div class="brand-icon">📚</div>
+
+            <div>
+                <h1>Digital Book Reader</h1>
+                <p>BIDYUTSCREATIONS</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+
+            <select id="interfaceLanguage" aria-label="Interface language">
+                <option value="en">English</option>
+                <option value="as">অসমীয়া</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+
+            <button id="themeToggle" class="icon-button" title="Change theme">
+                🌙
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN NAVIGATION -->
+    <nav class="main-navigation">
+
+        <button class="nav-button active" data-section="librarySection">
+            📚 My Library
+        </button>
+
+        <button class="nav-button" data-section="readerSection">
+            📖 Reader
+        </button>
+
+        <button class="nav-button" data-section="historySection">
+            🕘 Reading History
+        </button>
+
+        <button class="nav-button" data-section="favouritesSection">
+            ❤️ Favourites
+        </button>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+
+        <!-- LIBRARY SECTION -->
+        <section id="librarySection" class="app-section active">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>My Digital Library</h2>
+                    <p>Your personal collection of books and stories.</p>
+                </div>
+
+                <button id="importBookButton" class="primary-button">
+                    + Add Book
+                </button>
+
+                <input
+                    type="file"
+                    id="bookFileInput"
+                    accept=".txt,.epub,.pdf"
+                    multiple
+                    hidden
+                >
+
+            </div>
+
+
+            <!-- LIBRARY STATISTICS -->
+            <div class="statistics-grid">
+
+                <div class="stat-card">
+                    <span>📚</span>
+                    <div>
+                        <strong id="totalBooks">0</strong>
+                        <small>Total Books</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>📖</span>
+                    <div>
+                        <strong id="readingBooks">0</strong>
+                        <small>Reading</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>✅</span>
+                    <div>
+                        <strong id="completedBooks">0</strong>
+                        <small>Completed</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>❤️</span>
+                    <div>
+                        <strong id="favouriteBooks">0</strong>
+                        <small>Favourites</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTER -->
+            <div class="library-toolbar">
+
+                <input
+                    type="search"
+                    id="bookSearch"
+                    placeholder="Search books by title or author..."
+                >
+
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="fiction">Fiction</option>
+                    <option value="nonfiction">Non-fiction</option>
+                    <option value="education">Education</option>
+                    <option value="inspiration">Inspirational</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <select id="sortBooks">
+                    <option value="recent">Recently Added</option>
+                    <option value="title">Title A–Z</option>
+                    <option value="author">Author A–Z</option>
+                    <option value="progress">Reading Progress</option>
+                </select>
+
+            </div>
+
+
+            <!-- BOOKSHELF -->
+            <div id="bookshelf" class="bookshelf">
+
+                <div class="empty-library">
+                    <div class="empty-icon">📚</div>
+                    <h3>Your bookshelf is empty</h3>
+                    <p>Add your first book and start reading.</p>
+
+                    <button class="primary-button" id="emptyImportButton">
+                        Import Your First Book
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- READER SECTION -->
+        <section id="readerSection" class="app-section">
+
+            <div class="reader-header">
+
+                <button id="backToLibrary" class="secondary-button">
+                    ← My Library
+                </button>
+
+                <div class="current-book-info">
+                    <h2 id="currentBookTitle">No Book Selected</h2>
+                    <p id="currentBookAuthor">Select a book from your library.</p>
+                </div>
+
+                <button id="bookmarkButton" class="icon-button" title="Bookmark">
+                    🔖
+                </button>
+
+                <button id="favouriteButton" class="icon-button" title="Add to favourites">
+                    🤍
+                </button>
+
+            </div>
+
+
+            <!-- READING TOOLBAR -->
+            <div class="reading-toolbar">
+
+                <div class="reading-controls">
+
+                    <button id="previousPage" class="secondary-button">
+                        ← Previous
+                    </button>
+
+                    <span id="pageIndicator">Page 0 / 0</span>
+
+                    <button id="nextPage" class="secondary-button">
+                        Next →
+                    </button>
+
+                </div>
+
+
+                <div class="reading-settings">
+
+                    <label for="fontSize">
+                        Font
+                    </label>
+
+                    <button id="decreaseFont" class="small-button">
+                        A−
+                    </button>
+
+                    <button id="increaseFont" class="small-button">
+                        A+
+                    </button>
+
+                    <select id="readingTheme">
+                        <option value="light">Light</option>
+                        <option value="sepia">Sepia</option>
+                        <option value="dark">Dark</option>
+                    </select>
+
+                    <select id="fontFamily">
+                        <option value="serif">Serif</option>
+                        <option value="sans">Sans Serif</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- READING PROGRESS -->
+            <div class="progress-container">
+
+                <div class="progress-track">
+                    <div id="readingProgressBar" class="progress-fill"></div>
+                </div>
+
+                <span id="readingProgressText">0% completed</span>
+
+            </div>
+
+
+            <!-- READING AREA -->
+            <div id="readingArea" class="reading-area light-theme">
+
+                <div id="textReader" class="text-reader">
+                    <div class="reader-placeholder">
+                        <span>📖</span>
+                        <h3>Your reading space</h3>
+                        <p>Choose a book from your library to begin reading.</p>
+                    </div>
+                </div>
+
+                <div id="epubReader" class="epub-reader hidden"></div>
+
+                <div id="pdfReader" class="pdf-reader hidden">
+
+                    <canvas id="pdfCanvas"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- READER FOOTER -->
+            <div class="reader-footer">
+
+                <button id="savePositionButton" class="secondary-button">
+                    Save Reading Position
+                </button>
+
+                <button id="openContentsButton" class="secondary-button">
+                    Table of Contents
+                </button>
+
+                <button id="openNotesButton" class="secondary-button">
+                    My Notes
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY SECTION -->
+        <section id="historySection" class="app-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Reading History</h2>
+                    <p>Continue reading books you opened previously.</p>
+                </div>
+
+                <button id="clearHistoryButton" class="secondary-button">
+                    Clear History
+                </button>
+            </div>
+
+            <div id="historyList" class="list-container">
+
+                <div class="empty-message">
+                    No reading history yet.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FAVOURITES SECTION -->
+        <section id="favouritesSection" class="app-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Favourite Books</h2>
+                    <p>Your favourite books in one place.</p>
+                </div>
+            </div>
+
+            <div id="favouritesList" class="bookshelf">
+
+                <div class="empty-message">
+                    No favourite books added yet.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- BOOK DETAILS MODAL -->
+    <div id="bookDetailsModal" class="modal hidden">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Book Details</h2>
+                <button class="close-modal" data-close="bookDetailsModal">✕</button>
+            </div>
+
+            <form id="bookDetailsForm">
+
+                <input type="hidden" id="editingBookId">
+
+                <label for="bookTitle">Book Title *</label>
+                <input type="text" id="bookTitle" required>
+
+                <label for="bookAuthor">Author</label>
+                <input type="text" id="bookAuthor">
+
+                <label for="bookCategory">Category</label>
+                <select id="bookCategory">
+                    <option value="fiction">Fiction</option>
+                    <option value="nonfiction">Non-fiction</option>
+                    <option value="education">Education</option>
+                    <option value="inspiration">Inspirational</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label for="bookDescription">Description</label>
+                <textarea id="bookDescription" rows="3"></textarea>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button"
+                        data-close="bookDetailsModal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-button">
+                        Save Book Details
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLE OF CONTENTS MODAL -->
+    <div id="contentsModal" class="modal hidden">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Table of Contents</h2>
+                <button class="close-modal" data-close="contentsModal">✕</button>
+            </div>
+
+            <div id="contentsList" class="list-container">
+                <p>Open an EPUB book to view its contents.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- NOTES MODAL -->
+    <div id="notesModal" class="modal hidden">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>My Reading Notes</h2>
+                <button class="close-modal" data-close="notesModal">✕</button>
+            </div>
+
+            <textarea
+                id="bookNotes"
+                rows="8"
+                placeholder="Write your personal notes here..."
+            ></textarea>
+
+            <div class="modal-actions">
+                <button id="saveNotesButton" class="primary-button">
+                    Save Notes
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+
+        <h3>BIDYUTSCREATIONS</h3>
+
+        <p>Create • Inspire • Grow</p>
+
+        <p>Our Stories, Our Feelings.</p>
+
+        <small>
+            © <span id="currentYear"></span> BIDYUTSCREATIONS.
+            All Rights Reserved.
+        </small>
+
+    </footer>
+
+
+    <!-- APPLICATION SCRIPT -->
+    <script src="app.js"></script>
+
+</body>
+</html>
