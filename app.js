@@ -12,11 +12,13 @@
 const STORAGE_KEY = "bidyutDigitalBookReader";
 const HISTORY_KEY = "bidyutDigitalBookHistory";
 const SETTINGS_KEY = "bidyutDigitalBookSettings";
+
 const DB_NAME = "BIDYUTSCREATIONS_BOOK_LIBRARY";
 const DB_VERSION = 1;
 
 let books = [];
 let readingHistory = [];
+
 let settings = {
     theme: "light",
     fontSize: 19,
@@ -26,20 +28,23 @@ let settings = {
 
 let currentBook = null;
 let currentFile = null;
+
 let currentTextPages = [];
 let currentTextPage = 0;
+
 let currentPDF = null;
 let currentPDFPage = 1;
+
 let currentEPUB = null;
 let currentEPUBRendition = null;
 let currentEPUBLocation = null;
 
 let db = null;
 
+const $ = id => document.getElementById(id);
+
 
 /* ===================== 2. DOM ELEMENTS ===================== */
-
-const $ = id => document.getElementById(id);
 
 const elements = {
     bookshelf: $("bookshelf"),
@@ -58,6 +63,9 @@ const elements = {
 
     currentBookTitle: $("currentBookTitle"),
     currentBookAuthor: $("currentBookAuthor"),
+
+    readerSection: $("readerSection"),
+    readingArea: $("readingArea"),
 
     textReader: $("textReader"),
     epubReader: $("epubReader"),
@@ -82,11 +90,16 @@ const elements = {
 };
 
 
-/* ===================== 3. INDEXEDDB DATABASE ===================== */
+/* ===================== 3. DATABASE ===================== */
 
 function openDatabase() {
 
     return new Promise((resolve, reject) => {
+
+        if (!window.indexedDB) {
+            reject(new Error("IndexedDB is not supported."));
+            return;
+        }
 
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
@@ -95,11 +108,9 @@ function openDatabase() {
             const database = event.target.result;
 
             if (!database.objectStoreNames.contains("bookFiles")) {
-
                 database.createObjectStore("bookFiles", {
                     keyPath: "id"
                 });
-
             }
 
         };
@@ -122,14 +133,13 @@ function saveBookFile(id, file) {
     return new Promise((resolve, reject) => {
 
         const transaction = db.transaction("bookFiles", "readwrite");
-        const store = transaction.objectStore("bookFiles");
 
-        store.put({
+        transaction.objectStore("bookFiles").put({
             id,
             file
         });
 
-        transaction.oncomplete = () => resolve();
+        transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error);
 
     });
@@ -142,8 +152,10 @@ function getBookFile(id) {
     return new Promise((resolve, reject) => {
 
         const transaction = db.transaction("bookFiles", "readonly");
-        const store = transaction.objectStore("bookFiles");
-        const request = store.get(id);
+
+        const request = transaction
+            .objectStore("bookFiles")
+            .get(id);
 
         request.onsuccess = () => {
             resolve(request.result ? request.result.file : null);
@@ -161,9 +173,10 @@ function deleteBookFile(id) {
     return new Promise((resolve, reject) => {
 
         const transaction = db.transaction("bookFiles", "readwrite");
+
         transaction.objectStore("bookFiles").delete(id);
 
-        transaction.oncomplete = () => resolve();
+        transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error);
 
     });
@@ -198,24 +211,70 @@ function loadStoredData() {
         }
 
     } catch {
-        console.warn("Could not load reading settings.");
+        console.warn("Could not load settings.");
     }
+
+    // Correct older category values without deleting existing books.
+    books.forEach(book => {
+
+        if (book.category === "nonfiction") {
+            book.category = "non-fiction";
+        }
+
+        if (book.category === "inspiration") {
+            book.category = "other";
+        }
+
+        if (!book.category) {
+            book.category = "other";
+        }
+
+        if (typeof book.favourite !== "boolean") {
+            book.favourite = false;
+        }
+
+        if (typeof book.progress !== "number") {
+            book.progress = 0;
+        }
+
+    });
+
+    saveBooks();
 
 }
 
 
 function saveBooks() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    } catch (error) {
+        console.error("Could not save books:", error);
+        showMessage("Could not save book information. Browser storage may be full.");
+    }
+
 }
 
 
 function saveHistory() {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(readingHistory));
+
+    try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(readingHistory));
+    } catch (error) {
+        console.error("Could not save history:", error);
+    }
+
 }
 
 
 function saveSettings() {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (error) {
+        console.error("Could not save settings:", error);
+    }
+
 }
 
 
@@ -253,9 +312,7 @@ function escapeHTML(value) {
 
 
 function getFileExtension(filename) {
-
     return filename.split(".").pop().toLowerCase();
-
 }
 
 
@@ -309,10 +366,10 @@ async function initialiseApp() {
 
     } catch (error) {
 
-        console.error("IndexedDB error:", error);
+        console.error("Database error:", error);
 
         showMessage(
-            "Browser storage could not be opened. Please use a modern browser and try again."
+            "Browser storage could not be opened. Please try another browser or check its storage settings."
         );
 
         return;
@@ -321,22 +378,16 @@ async function initialiseApp() {
 
     loadStoredData();
 
-    applySettings();
-
     setupNavigation();
-
     setupImport();
-
     setupLibraryControls();
-
     setupReaderControls();
-
     setupModals();
 
+    applySettings();
+
     renderLibrary();
-
     renderHistory();
-
     renderFavourites();
 
     $("currentYear").textContent = new Date().getFullYear();
@@ -412,17 +463,19 @@ function setupImport() {
 
     elements.bookFileInput.addEventListener("change", async event => {
 
-        const files = Array.from(event.target.files || []);
+        const selectedFiles = Array.from(event.target.files || []);
 
-        if (!files.length) return;
+        if (!selectedFiles.length) return;
 
-        for (const file of files) {
+        let importedCount = 0;
+
+        for (const file of selectedFiles) {
 
             const type = getBookType(file.name);
 
             if (!type) {
                 showMessage(
-                    `Unsupported file: ${file.name}\n\nPlease select TXT, EPUB or PDF files.`
+                    `Unsupported file: ${file.name}\n\nPlease select TXT, EPUB or PDF.`
                 );
                 continue;
             }
@@ -435,7 +488,7 @@ function setupImport() {
 
                 const title = file.name.replace(/\.[^/.]+$/, "");
 
-                const book = {
+                books.push({
                     id,
                     title,
                     author: "",
@@ -445,18 +498,18 @@ function setupImport() {
                     fileName: file.name,
                     addedAt: Date.now(),
                     progress: 0,
-                    lastPosition: 0,
+                    lastPosition: type === "PDF" ? 1 : 0,
                     bookmark: null,
                     notes: "",
                     favourite: false,
                     completed: false
-                };
+                });
 
-                books.push(book);
+                importedCount++;
 
             } catch (error) {
 
-                console.error("Book import failed:", error);
+                console.error("Import failed:", error);
 
                 showMessage(`Could not import ${file.name}.`);
 
@@ -465,12 +518,13 @@ function setupImport() {
         }
 
         saveBooks();
-
         renderLibrary();
 
         event.target.value = "";
 
-        showMessage("Book import process completed.");
+        if (importedCount > 0) {
+            showMessage(`${importedCount} book(s) imported successfully.`);
+        }
 
     });
 
@@ -495,16 +549,16 @@ function setupLibraryControls() {
 function renderLibrary() {
 
     const search = elements.bookSearch.value.toLowerCase().trim();
-
     const category = elements.categoryFilter.value;
-
     const sort = elements.sortBooks.value;
 
     let filteredBooks = books.filter(book => {
 
+        const title = (book.title || "").toLowerCase();
+        const author = (book.author || "").toLowerCase();
+
         const matchesSearch =
-            book.title.toLowerCase().includes(search) ||
-            (book.author || "").toLowerCase().includes(search);
+            title.includes(search) || author.includes(search);
 
         const matchesCategory =
             category === "all" || book.category === category;
@@ -516,7 +570,7 @@ function renderLibrary() {
     if (sort === "title") {
 
         filteredBooks.sort((a, b) =>
-            a.title.localeCompare(b.title)
+            (a.title || "").localeCompare(b.title || "")
         );
 
     } else if (sort === "author") {
@@ -534,7 +588,7 @@ function renderLibrary() {
     } else {
 
         filteredBooks.sort((a, b) =>
-            b.addedAt - a.addedAt
+            (b.addedAt || 0) - (a.addedAt || 0)
         );
 
     }
@@ -561,12 +615,26 @@ function renderLibrary() {
                 <div class="empty-icon">📚</div>
                 <h3>${books.length ? "No matching books found" : "Your bookshelf is empty"}</h3>
                 <p>${books.length ? "Try another search or category." : "Add your first book and start reading."}</p>
+                ${books.length ? "" : `
+                    <button class="primary-button" id="emptyImportButtonAgain" type="button">
+                        Import Your First Book
+                    </button>
+                `}
             </div>
         `;
+
+        const emptyButton = $("emptyImportButtonAgain");
+
+        if (emptyButton) {
+            emptyButton.addEventListener("click", () => {
+                elements.bookFileInput.click();
+            });
+        }
 
         return;
 
     }
+
 
     elements.bookshelf.innerHTML = filteredBooks.map(book => `
 
@@ -599,26 +667,22 @@ function renderLibrary() {
                 <div class="book-card-actions">
 
                     <button class="primary-button"
-                        data-action="read"
-                        data-id="${book.id}">
+                        data-action="read" data-id="${escapeHTML(book.id)}">
                         Read
                     </button>
 
                     <button class="secondary-button"
-                        data-action="edit"
-                        data-id="${book.id}">
+                        data-action="edit" data-id="${escapeHTML(book.id)}">
                         Edit
                     </button>
 
                     <button class="secondary-button"
-                        data-action="favourite"
-                        data-id="${book.id}">
+                        data-action="favourite" data-id="${escapeHTML(book.id)}">
                         ${book.favourite ? "❤️" : "🤍"}
                     </button>
 
                     <button class="secondary-button"
-                        data-action="delete"
-                        data-id="${book.id}">
+                        data-action="delete" data-id="${escapeHTML(book.id)}">
                         🗑️
                     </button>
 
@@ -638,11 +702,8 @@ function renderLibrary() {
             const action = button.dataset.action;
 
             if (action === "read") openBook(id);
-
             if (action === "edit") editBook(id);
-
             if (action === "favourite") toggleFavourite(id);
-
             if (action === "delete") deleteBook(id);
 
         });
@@ -661,13 +722,9 @@ function editBook(id) {
     if (!book) return;
 
     $("editingBookId").value = book.id;
-
-    $("bookTitle").value = book.title;
-
+    $("bookTitle").value = book.title || "";
     $("bookAuthor").value = book.author || "";
-
     $("bookCategory").value = book.category || "other";
-
     $("bookDescription").value = book.description || "";
 
     elements.bookDetailsModal.classList.remove("hidden");
@@ -682,22 +739,25 @@ function setupBookDetailsForm() {
         event.preventDefault();
 
         const id = $("editingBookId").value;
-
         const book = books.find(item => item.id === id);
 
         if (!book) return;
 
         book.title = $("bookTitle").value.trim();
-
         book.author = $("bookAuthor").value.trim();
-
         book.category = $("bookCategory").value;
-
         book.description = $("bookDescription").value.trim();
 
         saveBooks();
-
         renderLibrary();
+        renderHistory();
+        renderFavourites();
+
+        if (currentBook && currentBook.id === id) {
+            elements.currentBookTitle.textContent = book.title;
+            elements.currentBookAuthor.textContent =
+                book.author || "Unknown Author";
+        }
 
         closeModal("bookDetailsModal");
 
@@ -728,16 +788,14 @@ async function deleteBook(id) {
 
         if (currentBook && currentBook.id === id) {
             closeCurrentBook();
+            showSection("librarySection");
         }
 
         saveBooks();
-
         saveHistory();
 
         renderLibrary();
-
         renderHistory();
-
         renderFavourites();
 
     } catch (error) {
@@ -764,7 +822,6 @@ function toggleFavourite(id) {
     saveBooks();
 
     renderLibrary();
-
     renderFavourites();
 
     if (currentBook && currentBook.id === id) {
@@ -817,7 +874,7 @@ function renderFavourites() {
                 </p>
 
                 <button class="primary-button"
-                    data-open-book="${book.id}">
+                    data-open-book="${escapeHTML(book.id)}">
                     Read Book
                 </button>
 
@@ -863,11 +920,9 @@ async function openBook(id) {
         closeCurrentBook();
 
         currentBook = book;
-
         currentFile = file;
 
         elements.currentBookTitle.textContent = book.title;
-
         elements.currentBookAuthor.textContent =
             book.author || "Unknown Author";
 
@@ -877,15 +932,13 @@ async function openBook(id) {
 
         addToHistory(book);
 
+        resetReaderProgress();
+
         if (book.type === "TXT") {
             await loadTXT(file);
-        }
-
-        if (book.type === "PDF") {
+        } else if (book.type === "PDF") {
             await loadPDF(file);
-        }
-
-        if (book.type === "EPUB") {
+        } else if (book.type === "EPUB") {
             await loadEPUB(file);
         }
 
@@ -893,11 +946,22 @@ async function openBook(id) {
 
         console.error("Book opening error:", error);
 
+        closeCurrentBook();
+
         showMessage(
             "Could not open this book. Please check the file and try again."
         );
 
     }
+
+}
+
+
+function resetReaderProgress() {
+
+    elements.readingProgressBar.style.width = "0%";
+    elements.readingProgressText.textContent = "0% completed";
+    elements.pageIndicator.textContent = "Loading book...";
 
 }
 
@@ -951,6 +1015,12 @@ function closeCurrentBook() {
         </div>
     `;
 
+    elements.epubReader.innerHTML = "";
+
+    elements.readingProgressBar.style.width = "0%";
+    elements.readingProgressText.textContent = "0% completed";
+    elements.pageIndicator.textContent = "Page 0 / 0";
+
 }
 
 
@@ -982,7 +1052,6 @@ async function loadTXT(file) {
     );
 
     applyReadingTheme();
-
     renderTXTPage();
 
 }
@@ -999,14 +1068,27 @@ function splitTextIntoPages(text) {
 
     paragraphs.forEach(paragraph => {
 
-        const content = paragraph.trim();
+        let content = paragraph.trim();
 
         if (!content) return;
+
+        // Split very long paragraphs so a single paragraph
+        // cannot create an excessively large reading page.
+        while (content.length > maxLength) {
+
+            if (page) {
+                pages.push(page);
+                page = "";
+            }
+
+            pages.push(content.slice(0, maxLength));
+            content = content.slice(maxLength);
+
+        }
 
         if (page.length + content.length > maxLength && page) {
 
             pages.push(page);
-
             page = "";
 
         }
@@ -1040,7 +1122,6 @@ function renderTXTPage() {
     );
 
     updateProgress(progress);
-
     saveCurrentPosition(currentTextPage);
 
 }
@@ -1051,9 +1132,7 @@ function renderTXTPage() {
 async function loadPDF(file) {
 
     if (!window.pdfjsLib) {
-
         throw new Error("PDF.js library is not available.");
-
     }
 
     elements.textReader.classList.add("hidden");
@@ -1088,7 +1167,6 @@ async function renderPDFPage() {
     const page = await currentPDF.getPage(currentPDFPage);
 
     const canvas = elements.pdfCanvas;
-
     const context = canvas.getContext("2d");
 
     const viewport = page.getViewport({ scale: 1.5 });
@@ -1109,7 +1187,6 @@ async function renderPDFPage() {
     );
 
     updateProgress(progress);
-
     saveCurrentPosition(currentPDFPage);
 
 }
@@ -1120,9 +1197,7 @@ async function renderPDFPage() {
 async function loadEPUB(file) {
 
     if (!window.ePub) {
-
         throw new Error("EPUB.js library is not available.");
-
     }
 
     elements.textReader.classList.add("hidden");
@@ -1136,49 +1211,42 @@ async function loadEPUB(file) {
     currentEPUB = ePub(data);
 
     currentEPUBRendition = currentEPUB.renderTo("epubReader", {
-
         width: "100%",
         height: "600px",
         spread: "none",
         flow: "paginated"
-
     });
 
     applyEPUBTheme();
 
     currentEPUBRendition.on("relocated", location => {
 
+        if (!currentBook || !location || !location.start) return;
+
         currentEPUBLocation = location;
 
         const percentage = location.start.percentage || 0;
-
         const progress = Math.round(percentage * 100);
-
-        updateProgress(progress);
 
         elements.pageIndicator.textContent =
             `${progress}% completed`;
 
-        if (currentBook) {
+        updateProgress(progress);
 
-            currentBook.progress = progress;
-
+        // Save the actual EPUB CFI location for reopening.
+        if (location.start.cfi) {
+            currentBook.lastPosition = location.start.cfi;
             saveBooks();
-
         }
 
     });
 
     const savedPosition = currentBook.lastPosition;
 
-    if (savedPosition && typeof savedPosition === "string") {
-
+    if (typeof savedPosition === "string" && savedPosition.startsWith("epubcfi(")) {
         await currentEPUBRendition.display(savedPosition);
-
     } else {
-
         await currentEPUBRendition.display();
-
     }
 
 }
@@ -1192,7 +1260,7 @@ function applyEPUBTheme() {
 
     const themes = currentEPUBRendition.themes;
 
-    const fontSize = settings.fontSize + "px";
+    if (!themes) return;
 
     let background = "#ffffff";
     let color = "#26332c";
@@ -1212,7 +1280,7 @@ function applyEPUBTheme() {
         body: {
             "background": background + " !important",
             "color": color + " !important",
-            "font-size": fontSize + " !important",
+            "font-size": settings.fontSize + "px !important",
             "line-height": "1.8 !important",
             "font-family": settings.fontFamily === "serif"
                 ? "Georgia, serif !important"
@@ -1226,66 +1294,54 @@ function applyEPUBTheme() {
 
 /* ===================== 20. READER NAVIGATION ===================== */
 
-function nextPage() {
+async function nextPage() {
 
     if (!currentBook) return;
 
     if (currentBook.type === "TXT") {
 
         if (currentTextPage < currentTextPages.length - 1) {
-
             currentTextPage++;
-
             renderTXTPage();
-
         }
 
     } else if (currentBook.type === "PDF") {
 
         if (currentPDFPage < currentPDF.numPages) {
-
             currentPDFPage++;
-
-            renderPDFPage();
-
+            await renderPDFPage();
         }
 
     } else if (currentBook.type === "EPUB") {
 
-        currentEPUBRendition?.next();
+        await currentEPUBRendition?.next();
 
     }
 
 }
 
 
-function previousPage() {
+async function previousPage() {
 
     if (!currentBook) return;
 
     if (currentBook.type === "TXT") {
 
         if (currentTextPage > 0) {
-
             currentTextPage--;
-
             renderTXTPage();
-
         }
 
     } else if (currentBook.type === "PDF") {
 
         if (currentPDFPage > 1) {
-
             currentPDFPage--;
-
-            renderPDFPage();
-
+            await renderPDFPage();
         }
 
     } else if (currentBook.type === "EPUB") {
 
-        currentEPUBRendition?.prev();
+        await currentEPUBRendition?.prev();
 
     }
 
@@ -1301,7 +1357,6 @@ function updateProgress(progress) {
     progress = Math.min(100, Math.max(0, progress));
 
     currentBook.progress = progress;
-
     currentBook.completed = progress >= 100;
 
     elements.readingProgressBar.style.width = progress + "%";
@@ -1310,7 +1365,6 @@ function updateProgress(progress) {
         progress + "% completed";
 
     saveBooks();
-
     renderLibrary();
 
 }
@@ -1332,21 +1386,15 @@ function saveCurrentPosition(position) {
 function saveBookmark() {
 
     if (!currentBook) {
-
         showMessage("Please open a book first.");
-
         return;
-
     }
 
     if (currentBook.type === "EPUB") {
 
-        if (!currentEPUBLocation) {
-
-            showMessage("The reading position is not ready yet.");
-
+        if (!currentEPUBLocation || !currentEPUBLocation.start.cfi) {
+            showMessage("The EPUB reading position is not ready yet.");
             return;
-
         }
 
         currentBook.bookmark = {
@@ -1380,24 +1428,27 @@ function saveBookmark() {
 async function openBookmark() {
 
     if (!currentBook || !currentBook.bookmark) {
-
         showMessage("No bookmark has been saved for this book.");
-
         return;
-
     }
 
     const bookmark = currentBook.bookmark;
 
     if (bookmark.type === "TXT") {
 
-        currentTextPage = bookmark.position;
+        currentTextPage = Math.min(
+            Math.max(0, Number(bookmark.position)),
+            currentTextPages.length - 1
+        );
 
         renderTXTPage();
 
     } else if (bookmark.type === "PDF") {
 
-        currentPDFPage = bookmark.position;
+        currentPDFPage = Math.min(
+            Math.max(1, Number(bookmark.position)),
+            currentPDF.numPages
+        );
 
         await renderPDFPage();
 
@@ -1417,17 +1468,14 @@ function addToHistory(book) {
     readingHistory = readingHistory.filter(item => item.id !== book.id);
 
     readingHistory.unshift({
-
         id: book.id,
         title: book.title,
         openedAt: Date.now()
-
     });
 
     readingHistory = readingHistory.slice(0, 50);
 
     saveHistory();
-
     renderHistory();
 
 }
@@ -1463,7 +1511,7 @@ function renderHistory() {
                 </div>
 
                 <button class="primary-button"
-                    data-history-open="${book.id}">
+                    data-history-open="${escapeHTML(book.id)}">
                     Continue Reading
                 </button>
 
@@ -1491,7 +1539,6 @@ function clearHistory() {
     readingHistory = [];
 
     saveHistory();
-
     renderHistory();
 
 }
@@ -1502,11 +1549,8 @@ function clearHistory() {
 function openNotes() {
 
     if (!currentBook) {
-
         showMessage("Please open a book first.");
-
         return;
-
     }
 
     elements.bookNotes.value = currentBook.notes || "";
@@ -1536,11 +1580,8 @@ function saveNotes() {
 async function openContents() {
 
     if (!currentBook) {
-
         showMessage("Please open a book first.");
-
         return;
-
     }
 
     elements.contentsModal.classList.remove("hidden");
@@ -1560,7 +1601,6 @@ async function openContents() {
     try {
 
         const navigation = await currentEPUB.loaded.navigation;
-
         const contents = navigation.toc || [];
 
         if (!contents.length) {
@@ -1572,7 +1612,7 @@ async function openContents() {
 
         }
 
-        elements.contentsList.innerHTML = contents.map((item, index) => `
+        elements.contentsList.innerHTML = contents.map(item => `
 
             <div class="list-item">
 
@@ -1592,6 +1632,8 @@ async function openContents() {
         elements.contentsList.querySelectorAll("[data-epub-href]").forEach(button => {
 
             button.addEventListener("click", async () => {
+
+                if (!currentEPUBRendition) return;
 
                 await currentEPUBRendition.display(button.dataset.epubHref);
 
@@ -1625,13 +1667,13 @@ function setupReaderControls() {
 
     $("savePositionButton").addEventListener("click", () => {
 
-        if (currentBook) {
-
-            saveBooks();
-
-            showMessage("Reading position saved.");
-
+        if (!currentBook) {
+            showMessage("Please open a book first.");
+            return;
         }
+
+        saveBooks();
+        showMessage("Reading position saved.");
 
     });
 
@@ -1686,11 +1728,11 @@ function setupReaderControls() {
 }
 
 
-/* ===================== 27. APPLY READING SETTINGS ===================== */
+/* ===================== 27. READING SETTINGS ===================== */
 
 function applyReadingTheme() {
 
-    const area = $("readingArea");
+    const area = elements.readingArea;
 
     area.classList.remove(
         "light-theme",
@@ -1715,6 +1757,23 @@ function applyReadingTheme() {
 
 function applySettings() {
 
+    if (!["light", "sepia", "dark"].includes(settings.theme)) {
+        settings.theme = "light";
+    }
+
+    if (!["serif", "sans-serif"].includes(settings.fontFamily)) {
+        settings.fontFamily = "serif";
+    }
+
+    if (!["en", "as", "hi"].includes(settings.language)) {
+        settings.language = "en";
+    }
+
+    settings.fontSize = Math.min(
+        36,
+        Math.max(12, Number(settings.fontSize) || 19)
+    );
+
     document.body.classList.toggle(
         "dark-mode",
         settings.theme === "dark"
@@ -1724,9 +1783,7 @@ function applySettings() {
         settings.theme === "dark" ? "☀️" : "🌙";
 
     $("readingTheme").value = settings.theme;
-
     $("fontFamily").value = settings.fontFamily;
-
     $("interfaceLanguage").value = settings.language;
 
     applyReadingTheme();
@@ -1752,7 +1809,7 @@ function setupThemeToggle() {
 }
 
 
-/* ===================== 29. INTERFACE LANGUAGE ===================== */
+/* ===================== 29. LANGUAGE PREFERENCE ===================== */
 
 function setupLanguageControl() {
 
@@ -1763,7 +1820,7 @@ function setupLanguageControl() {
         saveSettings();
 
         showMessage(
-            "Language preference saved. Full interface translations will be added in a future update."
+            "Your language preference has been saved. Full interface translations are not yet implemented."
         );
 
     });
@@ -1775,7 +1832,11 @@ function setupLanguageControl() {
 
 function closeModal(id) {
 
-    $(id).classList.add("hidden");
+    const modal = $(id);
+
+    if (modal) {
+        modal.classList.add("hidden");
+    }
 
 }
 
@@ -1785,9 +1846,7 @@ function setupModals() {
     document.querySelectorAll("[data-close]").forEach(button => {
 
         button.addEventListener("click", () => {
-
             closeModal(button.dataset.close);
-
         });
 
     });
@@ -1797,9 +1856,7 @@ function setupModals() {
         modal.addEventListener("click", event => {
 
             if (event.target === modal) {
-
                 modal.classList.add("hidden");
-
             }
 
         });
@@ -1817,19 +1874,26 @@ document.addEventListener("keydown", event => {
 
     if (!currentBook) return;
 
-    if (
-        event.target.matches("input, textarea, select") ||
-        !elements.readerSection?.classList.contains("active")
-    ) {
+    if (event.target.matches("input, textarea, select")) {
+        return;
+    }
+
+    if (!elements.readerSection.classList.contains("active")) {
         return;
     }
 
     if (event.key === "ArrowRight") {
+        event.preventDefault();
         nextPage();
     }
 
     if (event.key === "ArrowLeft") {
+        event.preventDefault();
         previousPage();
+    }
+
+    if (event.key.toLowerCase() === "b") {
+        saveBookmark();
     }
 
 });
@@ -1838,7 +1902,6 @@ document.addEventListener("keydown", event => {
 /* ===================== 32. START APPLICATION ===================== */
 
 setupThemeToggle();
-
 setupLanguageControl();
 
 initialiseApp();
