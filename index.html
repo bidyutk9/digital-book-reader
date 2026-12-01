@@ -10,7 +10,7 @@
     <title>Digital Book Reader | BIDYUTSCREATIONS</title>
 
     <meta name="description"
-        content="A multilingual digital book reader by BIDYUTSCREATIONS. Import, organise and read your favourite books.">
+        content="A multilingual digital book reader by BIDYUTSCREATIONS. Import, organise and read your favourite books in English, Assamese and Hindi.">
 
     <link rel="stylesheet" href="style.css">
 
@@ -25,10 +25,8 @@
 
     <!-- HEADER -->
     <header class="main-header">
-
         <div class="brand">
             <div class="brand-icon">📚</div>
-
             <div>
                 <h1>Digital Book Reader</h1>
                 <p>BIDYUTSCREATIONS</p>
@@ -36,59 +34,53 @@
         </div>
 
         <div class="header-actions">
-
             <select id="interfaceLanguage" aria-label="Interface language">
                 <option value="en">English</option>
                 <option value="as">অসমীয়া</option>
                 <option value="hi">हिन्दी</option>
             </select>
 
-            <button id="themeToggle" class="icon-button" title="Change theme">
+            <button id="themeToggle" class="icon-button"
+                type="button" title="Change theme">
                 🌙
             </button>
-
         </div>
-
     </header>
 
 
     <!-- MAIN NAVIGATION -->
     <nav class="main-navigation">
-
-        <button class="nav-button active" data-section="librarySection">
+        <button class="nav-button active" data-section="librarySection" type="button">
             📚 My Library
         </button>
 
-        <button class="nav-button" data-section="readerSection">
+        <button class="nav-button" data-section="readerSection" type="button">
             📖 Reader
         </button>
 
-        <button class="nav-button" data-section="historySection">
+        <button class="nav-button" data-section="historySection" type="button">
             🕘 Reading History
         </button>
 
-        <button class="nav-button" data-section="favouritesSection">
+        <button class="nav-button" data-section="favouritesSection" type="button">
             ❤️ Favourites
         </button>
-
     </nav>
 
 
     <!-- MAIN CONTENT -->
     <main class="container">
 
-
         <!-- LIBRARY SECTION -->
         <section id="librarySection" class="app-section active">
 
             <div class="section-heading">
-
                 <div>
                     <h2>My Digital Library</h2>
                     <p>Your personal collection of books and stories.</p>
                 </div>
 
-                <button id="importBookButton" class="primary-button">
+                <button id="importBookButton" class="primary-button" type="button">
                     + Add Book
                 </button>
 
@@ -99,7 +91,6 @@
                     multiple
                     hidden
                 >
-
             </div>
 
 
@@ -148,19 +139,20 @@
                     type="search"
                     id="bookSearch"
                     placeholder="Search books by title or author..."
+                    aria-label="Search books"
                 >
 
-                <select id="categoryFilter">
+                <select id="categoryFilter" aria-label="Filter by category">
                     <option value="all">All Categories</option>
                     <option value="fiction">Fiction</option>
-                    <option value="nonfiction">Non-fiction</option>
+                    <option value="non-fiction">Non-fiction</option>
                     <option value="education">Education</option>
-                    <option value="inspiration">Inspirational</option>
+                    <option value="children">Children</option>
                     <option value="other">Other</option>
                 </select>
 
-                <select id="sortBooks">
-                    <option value="recent">Recently Added</option>
+                <select id="sortBooks" aria-label="Sort books">
+                    <option value="newest">Recently Added</option>
                     <option value="title">Title A–Z</option>
                     <option value="author">Author A–Z</option>
                     <option value="progress">Reading Progress</option>
@@ -177,7 +169,7 @@
                     <h3>Your bookshelf is empty</h3>
                     <p>Add your first book and start reading.</p>
 
-                    <button class="primary-button" id="emptyImportButton">
+                    <button class="primary-button" id="emptyImportButton" type="button">
                         Import Your First Book
                     </button>
                 </div>
@@ -192,7 +184,7 @@
 
             <div class="reader-header">
 
-                <button id="backToLibrary" class="secondary-button">
+                <button id="backToLibrary" class="secondary-button" type="button">
                     ← My Library
                 </button>
 
@@ -201,11 +193,13 @@
                     <p id="currentBookAuthor">Select a book from your library.</p>
                 </div>
 
-                <button id="bookmarkButton" class="icon-button" title="Bookmark">
+                <button id="bookmarkButton" class="icon-button"
+                    type="button" title="Bookmark">
                     🔖
                 </button>
 
-                <button id="favouriteButton" class="icon-button" title="Add to favourites">
+                <button id="favouriteButton" class="icon-button"
+                    type="button" title="Add to favourites">
                     🤍
                 </button>
 
@@ -217,13 +211,13 @@
 
                 <div class="reading-controls">
 
-                    <button id="previousPage" class="secondary-button">
+                    <button id="previousPage" class="secondary-button" type="button">
                         ← Previous
                     </button>
 
                     <span id="pageIndicator">Page 0 / 0</span>
 
-                    <button id="nextPage" class="secondary-button">
+                    <button id="nextPage" class="secondary-button" type="button">
                         Next →
                     </button>
 
@@ -232,27 +226,25 @@
 
                 <div class="reading-settings">
 
-                    <label for="fontSize">
-                        Font
-                    </label>
+                    <label>Font Size</label>
 
-                    <button id="decreaseFont" class="small-button">
+                    <button id="decreaseFont" class="small-button" type="button">
                         A−
                     </button>
 
-                    <button id="increaseFont" class="small-button">
+                    <button id="increaseFont" class="small-button" type="button">
                         A+
                     </button>
 
-                    <select id="readingTheme">
+                    <select id="readingTheme" aria-label="Reading theme">
                         <option value="light">Light</option>
                         <option value="sepia">Sepia</option>
                         <option value="dark">Dark</option>
                     </select>
 
-                    <select id="fontFamily">
+                    <select id="fontFamily" aria-label="Font family">
                         <option value="serif">Serif</option>
-                        <option value="sans">Sans Serif</option>
+                        <option value="sans-serif">Sans Serif</option>
                     </select>
 
                 </div>
@@ -286,9 +278,7 @@
                 <div id="epubReader" class="epub-reader hidden"></div>
 
                 <div id="pdfReader" class="pdf-reader hidden">
-
                     <canvas id="pdfCanvas"></canvas>
-
                 </div>
 
             </div>
@@ -297,15 +287,15 @@
             <!-- READER FOOTER -->
             <div class="reader-footer">
 
-                <button id="savePositionButton" class="secondary-button">
+                <button id="savePositionButton" class="secondary-button" type="button">
                     Save Reading Position
                 </button>
 
-                <button id="openContentsButton" class="secondary-button">
+                <button id="openContentsButton" class="secondary-button" type="button">
                     Table of Contents
                 </button>
 
-                <button id="openNotesButton" class="secondary-button">
+                <button id="openNotesButton" class="secondary-button" type="button">
                     My Notes
                 </button>
 
@@ -323,17 +313,15 @@
                     <p>Continue reading books you opened previously.</p>
                 </div>
 
-                <button id="clearHistoryButton" class="secondary-button">
+                <button id="clearHistoryButton" class="secondary-button" type="button">
                     Clear History
                 </button>
             </div>
 
             <div id="historyList" class="list-container">
-
                 <div class="empty-message">
                     No reading history yet.
                 </div>
-
             </div>
 
         </section>
@@ -350,11 +338,9 @@
             </div>
 
             <div id="favouritesList" class="bookshelf">
-
                 <div class="empty-message">
                     No favourite books added yet.
                 </div>
-
             </div>
 
         </section>
@@ -369,7 +355,8 @@
 
             <div class="modal-header">
                 <h2>Book Details</h2>
-                <button class="close-modal" data-close="bookDetailsModal">✕</button>
+                <button class="close-modal" data-close="bookDetailsModal"
+                    type="button">✕</button>
             </div>
 
             <form id="bookDetailsForm">
@@ -385,9 +372,9 @@
                 <label for="bookCategory">Category</label>
                 <select id="bookCategory">
                     <option value="fiction">Fiction</option>
-                    <option value="nonfiction">Non-fiction</option>
+                    <option value="non-fiction">Non-fiction</option>
                     <option value="education">Education</option>
-                    <option value="inspiration">Inspirational</option>
+                    <option value="children">Children</option>
                     <option value="other">Other</option>
                 </select>
 
@@ -395,6 +382,7 @@
                 <textarea id="bookDescription" rows="3"></textarea>
 
                 <div class="modal-actions">
+
                     <button type="button" class="secondary-button"
                         data-close="bookDetailsModal">
                         Cancel
@@ -403,6 +391,7 @@
                     <button type="submit" class="primary-button">
                         Save Book Details
                     </button>
+
                 </div>
 
             </form>
@@ -419,7 +408,9 @@
 
             <div class="modal-header">
                 <h2>Table of Contents</h2>
-                <button class="close-modal" data-close="contentsModal">✕</button>
+
+                <button class="close-modal" data-close="contentsModal"
+                    type="button">✕</button>
             </div>
 
             <div id="contentsList" class="list-container">
@@ -438,7 +429,9 @@
 
             <div class="modal-header">
                 <h2>My Reading Notes</h2>
-                <button class="close-modal" data-close="notesModal">✕</button>
+
+                <button class="close-modal" data-close="notesModal"
+                    type="button">✕</button>
             </div>
 
             <textarea
@@ -448,7 +441,7 @@
             ></textarea>
 
             <div class="modal-actions">
-                <button id="saveNotesButton" class="primary-button">
+                <button id="saveNotesButton" class="primary-button" type="button">
                     Save Notes
                 </button>
             </div>
@@ -462,10 +455,8 @@
     <footer class="main-footer">
 
         <h3>BIDYUTSCREATIONS</h3>
-
         <p>Create • Inspire • Grow</p>
-
-        <p>Our Stories, Our Feelings.</p>
+        <p>আমাৰ কাহিনী, আমাৰ অনুভৱ।</p>
 
         <small>
             © <span id="currentYear"></span> BIDYUTSCREATIONS.
@@ -475,7 +466,7 @@
     </footer>
 
 
-    <!-- APPLICATION SCRIPT -->
+    <!-- APPLICATION SCRIPT: KEEP THIS LAST -->
     <script src="app.js"></script>
 
 </body>
